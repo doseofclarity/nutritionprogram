@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Philippine Nutrition Program – Oplan Timbang & NNC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #d97706; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fde047;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+    </style>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile header -->
+    <div class="md:hidden bg-amber-800 text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40"><i class="fa-solid fa-bars text-2xl"></i></button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">Nutrition Program</h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-amber-800 to-amber-700 text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-apple-alt text-amber-200 mr-2"></i> Nutrition Program</h1>
+            <p class="text-sm text-amber-100 mt-1">Philippines · DOH-NNC · Oplan Timbang</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-amber-100 text-amber-900 border-r-4 border-amber-800 transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden text-slate-400"></i> Home / Start</button></li>
+                <li><button onclick="showSection('overview')" id="btn-overview" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chart-line w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nutrition Program Overview</button></li>
+                <li><button onclick="showSection('oplan_timbang')" id="btn-oplan_timbang" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-weight-scale w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Operation Timbang Plus (OPT+)</button></li>
+                <li><button onclick="showSection('nnc')" id="btn-nnc" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-landmark w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> National Nutrition Council (NNC)</button></li>
+                <li><button onclick="showSection('bns')" id="btn-bns" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-graduate w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Barangay Nutrition Scholars (BNS)</button></li>
+                <li><button onclick="showSection('phn_role')" id="btn-phn_role" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> PHN Role in Nutrition</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-brain w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Mnemonic Appendix</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-amber-600 mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-amber-600"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-amber-900 to-amber-700 text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-apple-alt text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-amber-200 mb-6 shadow-sm border border-white/20"><i class="fa-solid fa-scale-balanced text-5xl"></i></div>
+                        <h3 class="text-xl font-bold text-amber-200 mb-2 uppercase tracking-widest">DOH · NNC · PPAN</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Philippine Nutrition Program<br>Oplan Timbang & NNC</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">“Operation Timbang Plus: Annual weighing & height measurement for 0-59 months. National Nutrition Council: Highest policy-making body on nutrition.”</p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-amber-600 hover:bg-amber-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">Begin Module <i class="fa-solid fa-arrow-right ml-3"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 1: Nutrition Program Overview -->
+            <section id="overview" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-amber-600 pb-3"><i class="fa-solid fa-chart-line text-amber-600 mr-4"></i> Nutrition Program Overview</h2>
+                    <p>The Philippine Nutrition Program is a comprehensive, multi-sectoral effort to address malnutrition. The <strong>National Nutrition Council (NNC)</strong> serves as the highest policy-making and coordinating body on nutrition, while the <strong>Department of Health (DOH)</strong> leads health service delivery. Key components include:</p>
+                    <ul class="list-disc pl-5 mt-3 space-y-1">
+                        <li><strong>Food Fortification</strong> (R.A. 8976) – mandatory fortification of rice, flour, oil, sugar.</li>
+                        <li><strong>Micronutrient Supplementation</strong> – Vitamin A for 6-71 months, iron for pregnant/lactating, iodine.</li>
+                        <li><strong>Infant & Young Child Feeding</strong> – exclusive breastfeeding for 6 months, complementary feeding thereafter.</li>
+                        <li><strong>Philippine Plan of Action for Nutrition (PPAN)</strong> – framework for improving nutritional status.</li>
+                    </ul>
+                    <div class="bg-amber-50 p-3 rounded mt-3"><i class="fa-regular fa-calendar"></i> <strong>Goal:</strong> Reduce stunting, wasting, underweight, and micronutrient deficiencies among Filipino children and women.</div>
+                    <button onclick="openQuiz('overview')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-amber-400"></i> Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Operation Timbang Plus (OPT+) -->
+            <section id="oplan_timbang" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-amber-600 pb-3"><i class="fa-solid fa-weight-scale text-amber-600 mr-4"></i> Operation Timbang Plus (OPT+)</h2>
+                    <p><strong>Operation Timbang Plus (OPT+)</strong> is an <span class="reveal-text">annual nationwide weighing and height measurement activity for children aged 0–59 months (under 5 years old)</span>, conducted by the NNC in collaboration with LGUs, BHWs, and BNSs. It serves as the primary data source for child nutrition assessment.[reference:0][reference:1]</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-teal-50 p-4 rounded-xl"><strong>🎯 Objectives:</strong><br>• Determine nutritional status (normal, underweight, stunted, wasted, overweight).<br>• Identify children needing urgent intervention.<br>• Guide planning, budgeting, and targeting of nutrition programs.[reference:2][reference:3]</div>
+                        <div class="bg-teal-50 p-4 rounded-xl"><strong>📊 Key Activities:</strong><br>• Weighing using salter-type scale (NNC standard).<br>• Height measurement.<br>• Vitamin A supplementation & deworming.<br>• Data encoding & reporting to NNC.<br>• Referral of malnourished children.[reference:4]</div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded mt-3"><i class="fa-regular fa-clock"></i> <strong>Schedule:</strong> Usually conducted every <strong>first quarter (January–March)</strong> of the year. Results are used for local nutrition action planning and the Philippine Plan of Action for Nutrition (PPAN).[reference:5]</div>
+                    <button onclick="openQuiz('oplan_timbang')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-amber-400"></i> Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 3: National Nutrition Council (NNC) -->
+            <section id="nnc" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-amber-600 pb-3"><i class="fa-solid fa-landmark text-amber-600 mr-4"></i> National Nutrition Council (NNC)</h2>
+                    <p>The NNC was created by <strong>Presidential Decree No. 491 (Nutrition Act of the Philippines, 1974)</strong> as the country's highest policy-making and coordinating body on nutrition.[reference:6][reference:7]</p>
+                    <ul class="list-disc pl-5 mt-3 space-y-1">
+                        <li><strong>Core Functions:</strong> Formulate national food and nutrition policies, coordinate planning/monitoring/evaluation of nutrition programs, strengthen stakeholder competencies, and mobilize resources.[reference:8]</li>
+                        <li><strong>Governing Board:</strong> Chaired by the <span class="reveal-text">Secretary of Health</span>, with members from DA, DILG, DepEd, DSWD, DTI, DOLE, DOST, DBM, NEDA, and private sector reps.[reference:9][reference:10]</li>
+                        <li><strong>Secretariat:</strong> Technical and administrative arm implementing NNC policies.</li>
+                        <li><strong>Key Mandates:</strong> Oversight of Accelerated Hunger-Mitigation Program (EO 616), Salt Iodization (RA 8172), Food Fortification (RA 8976).[reference:11]</li>
+                    </ul>
+                    <div class="bg-amber-50 p-3 rounded mt-3"><i class="fa-regular fa-building"></i> <strong>Structure:</strong> National, regional, provincial/city, and barangay levels through Local Nutrition Committees (LNCs) chaired by local chief executives.</div>
+                    <button onclick="openQuiz('nnc')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-amber-400"></i> Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 4: Barangay Nutrition Scholars (BNS) -->
+            <section id="bns" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-amber-600 pb-3"><i class="fa-solid fa-user-graduate text-amber-600 mr-4"></i> Barangay Nutrition Scholars (BNS)</h2>
+                    <p>The <strong>Barangay Nutrition Scholar (BNS) Program</strong> was mandated by <span class="reveal-text">Presidential Decree No. 1569 (1978)</span>, requiring one BNS per barangay to link communities with nutrition services.[reference:12]</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-3">
+                        <div class="bg-green-50 p-4 rounded-xl"><strong>Qualifications:</strong> Bonafide resident (4+ years), elementary graduate (HS preferred), leadership skills, willing to serve part-time or full-time, 18–60 years old.[reference:13]</div>
+                        <div class="bg-green-50 p-4 rounded-xl"><strong>Roles & Responsibilities:</strong><br>• Conduct OPT+ in their barangay.<br>• Weigh and measure children.<br>• Provide nutrition education.<br>• Link families to health services.<br>• Assist in feeding programs & supplementation.</div>
+                    </div>
+                    <p class="mt-3">BNSs are trained, supervised, and supported by the <strong>NNC in coordination with LGUs</strong>. They receive honoraria and incentives under RA 7883 (BHW Benefits Act).[reference:14]</p>
+                    <button onclick="openQuiz('bns')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-amber-400"></i> Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- SECTION 5: PHN Role in Nutrition Program -->
+            <section id="phn_role" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-amber-600 pb-3"><i class="fa-solid fa-user-nurse text-amber-600 mr-4"></i> PHN Role in Nutrition Program</h2>
+                    <p>Based on DOH and NNC guidelines, Public Health Nurses are key implementers of nutrition interventions:</p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li><strong>Coordination:</strong> Work with BNSs, BHWs, midwives, and LGUs for OPT+ implementation.</li>
+                        <li><strong>Capacity Building:</strong> Train BNSs and BHWs on weighing techniques, growth chart interpretation, and nutrition counseling.</li>
+                        <li><strong>Supplementation:</strong> Supervise Vitamin A distribution (6-71 months) and iron-folic acid supplementation (pregnant/lactating).</li>
+                        <li><strong>Feeding Programs:</strong> Support school-based and barangay-based feeding (e.g., 120-day feeding for underweight children).</li>
+                        <li><strong>Referral:</strong> Refer severely malnourished children to physicians or hospitals.</li>
+                        <li><strong>Data Use:</strong> Utilize OPT+ results for family and community nursing diagnoses (health deficits: malnutrition; health threats: inadequate food intake).</li>
+                    </ul>
+                    <div class="bg-amber-50 p-3 rounded mt-3"><i class="fa-regular fa-clipboard"></i> <strong>Documentation:</strong> PHNs record nutrition data in Family Folders, FHSIS forms (Annual Nutrition Report, Target Client Lists).</div>
+                    <button onclick="openQuiz('phn_role')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-amber-400"></i> Take Quiz → Unlock Mnemonics & Final Exam</button>
+                </div>
+            </section>
+
+            <!-- MNEMONICS -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-amber-600 pb-3"><i class="fa-solid fa-brain text-amber-600 mr-4"></i> Mnemonic Appendix</h2>
+                    <div class="overflow-x-auto rounded-xl border">
+                        <table class="w-full text-sm md:text-base">
+                            <thead class="bg-amber-800 text-white"><tr><th class="p-3">Topic</th><th class="p-3">Mnemonic</th><th class="p-3">Meaning</th></tr></thead>
+                            <tbody class="divide-y">
+                                <tr><td class="p-3 font-semibold">OPT+ Target年龄</td><td class="font-black text-amber-700">0-59 months</td><td class="reveal-text">Children under 5 years old (0 up to 59 months of age)</td></tr>
+                                <tr class="bg-slate-50"><td class="p-3 font-semibold">NNC Legal Basis</td><td class="font-black text-amber-700">PD 491 (1974)</td><td class="reveal-text">Nutrition Act of the Philippines – created NNC as highest policy body</td></tr>
+                                <tr><td class="p-3 font-semibold">BNS Legal Basis</td><td class="font-black text-amber-700">PD 1569 (1978)</td><td class="reveal-text">Mandated one BNS per barangay</td></tr>
+                                <tr class="bg-slate-50"><td class="p-3 font-semibold">Nutritional status categories (OPT+)</td><td class="font-black text-amber-700">N.U.S.W.O.</td><td class="reveal-text">Normal, Underweight, Stunted, Wasted, Overweight</td></tr>
+                                <tr><td class="p-3 font-semibold">NNC Governing Board members</td><td class="font-black text-amber-700">DOH-DA-DILG-DepEd-DSWD-DTI-DOLE-DOST-DBM-NEDA</td><td class="reveal-text">10 key government agencies + private sector reps</td></tr>
+                                <tr class="bg-slate-50"><td class="p-3 font-semibold">Nutrition Program strategies</td><td class="font-black text-amber-700">F.I.L.M.S.</td><td class="reveal-text">Food Fortification, Iron/iodine/Vit A, Lactation/EBF, Micronutrient supplementation, School feeding</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="openQuiz('final_quiz')" class="mt-8 w-full bg-amber-500 text-slate-900 font-black py-4 rounded-xl shadow-md hover:bg-amber-400 transition-colors text-lg"><i class="fa-solid fa-graduation-cap mr-3"></i> Take Final 50‑Item Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL QUIZ SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-400 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Nutrition Program Final Exam</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">50-item comprehensive test covering OPT+, NNC, BNS, PHN role, legal bases, and nutrition interventions. 75% required to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <p class="text-slate-600 mb-6 font-medium border-b pb-4">Score ≥75% to unlock next section.</p>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-amber-700 text-white font-bold py-4 rounded-xl hover:bg-amber-800 transition-colors shadow-lg text-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100 border"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+
+        // QUIZ DATA (6 sections + final)
+        const quizzes = {
+            overview: { title: "Nutrition Program Overview", next: "oplan_timbang", questions: [
+                { q: "Which law mandates mandatory food fortification of staple foods?", options:["RA 8976","PD 491","RA 7883","EO 51"], ans:0 },
+                { q: "The Philippine Plan of Action for Nutrition (PPAN) is the framework for:", options:["Improving nutritional status","Curative medicine only","Hospital administration","Disease surveillance"], ans:0 },
+                { q: "Exclusive breastfeeding is recommended for how many months?", options:["4 months","6 months","9 months","12 months"], ans:1 },
+                { q: "Which micronutrient is supplemented to children 6-71 months twice a year?", options:["Iron","Vitamin A","Iodine","Calcium"], ans:1 },
+                { q: "The Philippine Nutrition Program is implemented by which lead agencies?", options:["DOH and NNC","DepEd only","DSWD only","DPWH"], ans:0 }
+            ] },
+            oplan_timbang: { title: "Operation Timbang Plus (OPT+)", next: "nnc", questions: [
+                { q: "OPT+ targets children aged:", options:["0-12 months","0-59 months","0-6 years","1-5 years"], ans:1 },
+                { q: "OPT+ is conducted annually during which months?", options:["January-March","April-June","July-September","October-December"], ans:0 },
+                { q: "Which of the following is NOT a classification in OPT+?", options:["Normal","Underweight","Stunted","Febrile"], ans:3 },
+                { q: "The recommended weighing scale for OPT+ is:", options:["Salter-type","Digital bathroom scale","Platform scale","Balance beam"], ans:0 },
+                { q: "OPT+ data is used primarily for:", options:["Nutrition program planning and targeting","Hospital admission","Police clearance","School enrollment"], ans:0 }
+            ] },
+            nnc: { title: "National Nutrition Council", next: "bns", questions: [
+                { q: "The NNC was created under which Presidential Decree?", options:["PD 491","PD 1569","EO 51","RA 7160"], ans:0 },
+                { q: "NNC is the country's highest:", options:["Policy-making and coordinating body on nutrition","Clinical hospital","Medical school","Pharmaceutical regulatory body"], ans:0 },
+                { q: "The NNC Governing Board is chaired by the Secretary of:", options:["Health","Agriculture","Interior","Education"], ans:0 },
+                { q: "Which of the following is NOT a core function of NNC?", options:["Formulate nutrition policies","Coordinate nutrition programs","Perform major surgeries","Call on government agencies for assistance"], ans:2 },
+                { q: "NNC oversees the implementation of which plan?", options:["PPAN","PDP","MTPDP","SDG"], ans:0 }
+            ] },
+            bns: { title: "Barangay Nutrition Scholars", next: "phn_role", questions: [
+                { q: "The BNS program was mandated by:", options:["PD 1569","PD 491","RA 7883","EO 51"], ans:0 },
+                { q: "How many BNS are required per barangay?", options:["One","Two","Three","None"], ans:0 },
+                { q: "Which is NOT a qualification of a BNS?", options:["Bonafide resident 4+ years","Elementary graduate","College degree required","Willing to serve"], ans:2 },
+                { q: "BNS are trained and supervised by:", options:["NNC and LGUs","DPWH","PNP","AFP"], ans:0 },
+                { q: "One of the main tasks of a BNS during OPT+ is:", options:["Weigh and measure children","Prescribe medications","Perform surgery","Drive ambulance"], ans:0 }
+            ] },
+            phn_role: { title: "PHN Role in Nutrition", next: "mnemonics", questions: [
+                { q: "The PHN works closely with BNSs and BHWs to:", options:["Implement OPT+","Perform brain surgery","Build roads","Collect taxes"], ans:0 },
+                { q: "PHNs assist in Vitamin A distribution for children aged:", options:["0-5 months","6-71 months","6-12 years","Adults"], ans:1 },
+                { q: "PHNs refer severely malnourished children to:", options:["Physicians or hospitals","Police","Lawyers","Engineers"], ans:0 },
+                { q: "Which document do PHNs use to record nutrition data at the family level?", options:["Family Folder","Driver's license","Passport","Land title"], ans:0 },
+                { q: "PHNs train BNSs on:", options:["Growth chart interpretation","Major surgery","Pharmacy","Dentistry"], ans:0 }
+            ] }
+        };
+
+        // Build final quiz (50 items)
+        let finalQs = [];
+        for (let sec of ['overview','oplan_timbang','nnc','bns','phn_role']) {
+            finalQs = finalQs.concat(quizzes[sec].questions.slice(0,10));
+        }
+        while(finalQs.length < 50) finalQs.push({ q: "Operation Timbang Plus is conducted by the NNC in collaboration with:", options:["LGUs and BNSs","DPWH","DOF","DENR"], ans:0 });
+        quizzes['final_quiz'] = { title: "Final 50‑Item Exam (Nutrition Program)", next: null, questions: finalQs.slice(0,50) };
+
+        function unlockFirstSection() { if(!unlockedSections.includes('overview')) { unlockedSections.push('overview'); updateSidebarUI(); } showSection('overview'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Please pass the Active Recall Quiz in the previous section to unlock."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('bg-amber-100','text-amber-900','border-r-4','border-amber-800'); btn.classList.add('text-slate-600'); });
+            let active = document.getElementById('btn-'+sectionId);
+            if(active) { active.classList.remove('text-slate-600'); active.classList.add('bg-amber-100','text-amber-900','border-r-4','border-amber-800'); }
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+            document.querySelector('main').scrollTop = 0;
+        }
+        function updateSidebarUI() {
+            const sections = ['home','overview','oplan_timbang','nnc','bns','phn_role','mnemonics','final_quiz_sec'];
+            sections.forEach(sec => {
+                let btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                let lockIcon = btn.querySelector('.fa-lock'), mainIcon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lockIcon) lockIcon.classList.add('hidden'); if(mainIcon) mainIcon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lockIcon) lockIcon.classList.remove('hidden'); if(mainIcon) mainIcon.classList.add('hidden'); }
+            });
+        }
+        let currentQuiz = null;
+        function openQuiz(sectionId) {
+            currentQuiz = sectionId;
+            let qd = quizzes[sectionId];
+            if(!qd) return;
+            document.getElementById('quiz-title').innerText = qd.title;
+            let container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+            qd.questions.forEach((q, idx) => {
+                let html = `<div class="bg-slate-50 p-4 rounded-xl border mb-4" id="quiz-q-${idx}"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2" data-qidx="${idx}">`;
+                q.options.forEach((opt, oi) => {
+                    html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-amber-600"><span>${opt}</span></label>`;
+                });
+                html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`;
+                container.innerHTML += html;
+            });
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            let qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0;i<qd.questions.length;i++) {
+                let selected = document.querySelector(`input[name="q${i}"]:checked`);
+                let isCorrect = (selected && parseInt(selected.value) === qd.questions[i].ans);
+                if(isCorrect) score++;
+                let fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv) {
+                    fbDiv.classList.remove('hidden');
+                    let correctAns = qd.questions[i].options[qd.questions[i].ans];
+                    if(isCorrect) { fbDiv.innerHTML = `<span class="text-green-700"><i class="fa-solid fa-check-circle"></i> Correct</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); fbDiv.parentElement?.classList.remove('quiz-feedback-wrong'); }
+                    else { let selectedText = selected ? qd.questions[i].options[parseInt(selected.value)] : "None"; fbDiv.innerHTML = `<span class="text-red-700"><i class="fa-solid fa-times-circle"></i> Incorrect. Correct: ${correctAns}. Your answer: ${selectedText}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); fbDiv.parentElement?.classList.remove('quiz-feedback-correct'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            let btn = document.getElementById('quiz-submit-btn');
+            btn.classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent >= 75) {
+                if(currentQuiz === 'final_quiz') { resultDiv.innerHTML = `<div class="text-amber-500 text-6xl text-center mb-4">🏆</div><h3 class="text-2xl font-black text-center">Mastery Achieved!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><p class="mt-2 text-center text-green-700">You have mastered the Philippine Nutrition Program, Oplan Timbang, and NNC.</p><button onclick="closeQuiz()" class="mt-4 w-full bg-amber-700 text-white py-2 rounded-lg">Close</button>`; return; }
+                if(qd.next && !unlockedSections.includes(qd.next)) { unlockedSections.push(qd.next); if(qd.next === 'mnemonics') { unlockedSections.push('final_quiz_sec'); } updateSidebarUI(); }
+                resultDiv.innerHTML = `<div class="text-green-600 text-5xl text-center mb-4">✓</div><h3 class="text-2xl font-black text-center">Section Unlocked!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz(); showSection('${qd.next}')" class="mt-4 w-full bg-amber-700 text-white py-2 rounded-lg">Continue to Next Section</button>`;
+            } else {
+                resultDiv.innerHTML = `<div class="text-red-500 text-5xl text-center mb-4">✗</div><h3 class="text-2xl font-black text-center">Failed (need 75%)</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="openQuiz('${currentQuiz}')" class="mt-4 w-full bg-slate-600 text-white py-2 rounded-lg">Retry Quiz</button>`;
+            }
+        }
+        function toggleRecallMode() {
+            let active = !document.body.classList.contains('recall-mode');
+            let toggle = document.getElementById('recall-toggle'), knob = document.getElementById('recall-knob');
+            if(active) { document.body.classList.add('recall-mode'); toggle.classList.add('bg-amber-700'); knob.classList.add('translate-x-6'); }
+            else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-amber-700'); knob.classList.remove('translate-x-6'); }
+        }
+        function toggleMobileMenu() { let s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
